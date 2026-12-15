@@ -19,7 +19,10 @@ public:
 	virtual AActor* AcquireFromPool();
 	UFUNCTION(BlueprintCallable, Category = "Pool")
 	virtual bool ReturnToPool(AActor* Actor);
+	UFUNCTION(BlueprintCallable, Category = "Pool Size")
 	int32 GetMaxPoolSize() const { return maxPoolSize; }
+	UFUNCTION(BlueprintCallable, Category = "Pool Size")
+	virtual int32 GetCurrPoolSize() const { return 0; }
 
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -30,12 +33,12 @@ protected:
 
 	UFUNCTION(BlueprintCallable, Category = "Pool")
 	virtual void InitPool();
-	/** Hides / disables the actor while pooled, restores it when handed out, and calls IPoolable::SetInUse. */
+	/** Hides / disables the actor while pooled, restores it when handed out, and calls IPoolable::SetIsActive. */
 	static void ApplyPooledState(AActor* Actor, bool IsActive);
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "2", ClampMax = "32"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "1", ClampMax = "32"))
 	int32 initPoolSize = 8;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "2", ClampMax = "32"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "1", ClampMax = "32"))
 	int32 maxPoolSize = 32;
 
 };

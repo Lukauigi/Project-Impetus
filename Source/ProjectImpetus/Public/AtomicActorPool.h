@@ -17,6 +17,8 @@ class PROJECTIMPETUS_API AAtomicActorPool : public ABaseActorPool
 public:
 	virtual AActor* AcquireFromPool() override;
 	virtual bool ReturnToPool(AActor* Actor) override;
+	int32 GetCurrPoolSize() const override { return pooledActors.Num(); }
+	int32 GetFreePoolSize() const { return freeActors.Num(); }
 
 protected:
 	virtual void InitPool() override;

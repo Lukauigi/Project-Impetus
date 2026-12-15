@@ -6,20 +6,16 @@
 
 AActor* AAtomicActorPool::AcquireFromPool()
 {
-	//UE_LOG(LogTemp, Log, TEXT("AcquireFromPool: enter function"));
 	if (!poolInitialized) { InitPool(); }
-	//UE_LOG(LogTemp, Log, TEXT("AcquireFromPool: Pool is initialized"));
+
 	// every actor is in use & pool is at max capacity
 	if (freeActors.Num() == 0 && !GrowByOne()) { return nullptr; }
 
-	//UE_LOG(LogTemp, Log, TEXT("AcquireFromPool: Fetching actor from pool"));
 	AActor* Actor = freeActors.Pop();
 	if (IsValid(Actor)) {
-		//UE_LOG(LogTemp, Log, TEXT("AcquireFromPool: Actor is valid"));
 		ApplyPooledState(Actor, true);
 		return Actor;
 	}
-	//UE_LOG(LogTemp, Warning, TEXT("AcquireFromPool: Actor is not valid"));
 	pooledActors.Remove(Actor); // It has been destroyed, remove it from pool
 	return nullptr;
 }
@@ -52,8 +48,8 @@ void AAtomicActorPool::InitPool()
 			*GetName(), *pooledActorDef->GetName());
 	}
 
-	int32 PoolSize = FMath::Min(initPoolSize, maxPoolSize);
-	for (size_t i = 0; i <= PoolSize; ++i) {
+	initPoolSize = FMath::Min(initPoolSize, maxPoolSize);
+	for (size_t i = 0; i <= initPoolSize; ++i) {
 		if (!GrowByOne()) { break; }
 	}
 }

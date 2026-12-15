@@ -21,10 +21,10 @@ public:
 	// ---- Limits ----
 	/*UFUNCTION(BlueprintCallable, Category = "Nodes")
 	void SetMaxNodes(int32 NewMax);*/
-	UFUNCTION(BlueprintPure, Category = "Nodes")
+	UFUNCTION(BlueprintPure, Category = "Node Data")
 	int32 GetActiveNodeCount() const { return ActiveNodes.Num(); }
-	UFUNCTION(BlueprintPure, Category = "Nodes")
-	int32 GetAvailableNodeCount() const { return FMath::Max(0, MaxNodes - ActiveNodes.Num()); }
+	UFUNCTION(BlueprintPure, Category = "Node Data")
+	int32 GetAvailableNodeCount() const { return NodePoolInstance->GetFreePoolSize(); }
 
 	UFUNCTION(BlueprintCallable, Category = "Create")
 	AActor* CreateNode(const FVector2D& Location);
@@ -56,8 +56,8 @@ private:
 	TSubclassOf<AAtomicActorPool> nodePool;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<AAtomicActorPool> linkPool;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nodes", meta = (AllowPrivateAccess = "true"))
-	int32 MaxNodes = 3;
+	/*UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nodes", meta = (AllowPrivateAccess = "true"))
+	int32 MaxNodes = 3;*/
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Management", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<AAtomicActorPool> NodePoolInstance;
