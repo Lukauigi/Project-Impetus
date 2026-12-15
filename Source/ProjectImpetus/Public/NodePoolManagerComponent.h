@@ -3,10 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "AtomicActorPool.h"
 #include "Components/ActorComponent.h"
+#include "AtomicActorPool.h"
+#include "GameplayNode.h"
+#include "NodeLink.h"
 #include "NodePoolManagerComponent.generated.h"
-
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class PROJECTIMPETUS_API UNodePoolManagerComponent : public UActorComponent
@@ -16,6 +17,17 @@ class PROJECTIMPETUS_API UNodePoolManagerComponent : public UActorComponent
 public:	
 	// Sets default values for this component's properties
 	UNodePoolManagerComponent();
+
+	// ---- Limits ----
+	/*UFUNCTION(BlueprintCallable, Category = "Nodes")
+	void SetMaxNodes(int32 NewMax);*/
+	UFUNCTION(BlueprintPure, Category = "Nodes")
+	int32 GetActiveNodeCount() const { return ActiveNodes.Num(); }
+	UFUNCTION(BlueprintPure, Category = "Nodes")
+	int32 GetAvailableNodeCount() const { return FMath::Max(0, MaxNodes - ActiveNodes.Num()); }
+
+	UFUNCTION(BlueprintCallable, Category = "Create")
+	AActor* CreateNode(const FVector2D& Location);
 
 	UFUNCTION(BlueprintCallable, Category = "Create")
 	void CreateNodeLinkCombo();
@@ -37,8 +49,21 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	UFUNCTION(BlueprintCallable, Category = "Create")
+	AGameplayNode* SpawnNode(const FVector2D& Location);
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<AAtomicActorPool> nodePool;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	TSubclassOf<AAtomicActorPool> linkPool;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Nodes", meta = (AllowPrivateAccess = "true"))
+	int32 MaxNodes = 3;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Management", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<AAtomicActorPool> NodePoolInstance;
+	UPROPERTY() TObjectPtr<AAtomicActorPool> LinkPoolInstance;
+	UPROPERTY() TArray<TObjectPtr<AGameplayNode>> ActiveNodes;
+	UPROPERTY() TArray<TObjectPtr<ANodeLink>> ActiveLinks;
+	/** What the player is currently tethered to: a node, a surface point, or nothing. */
+	UPROPERTY() FVector2D TetherAnchor;
 };

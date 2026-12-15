@@ -2,6 +2,7 @@
 
 
 #include "BaseActorPool.h"
+#include "Poolable.h"
 
 // Sets default values
 ABaseActorPool::ABaseActorPool()
@@ -11,12 +12,12 @@ ABaseActorPool::ABaseActorPool()
 
 }
 
-APooledActor* ABaseActorPool::AcquireFromPool()
+AActor* ABaseActorPool::AcquireFromPool()
 {
 	return nullptr;
 }
 
-bool ABaseActorPool::ReturnToPool()
+bool ABaseActorPool::ReturnToPool(AActor* Actor)
 {
 	return false;
 }
@@ -25,11 +26,23 @@ bool ABaseActorPool::ReturnToPool()
 void ABaseActorPool::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	InitPool();
 }
 
 void ABaseActorPool::InitPool()
 {
+}
+
+void ABaseActorPool::ApplyPooledState(AActor* Actor, bool IsActive)
+{
+	if (!Actor) { return; }
+	Actor->SetActorHiddenInGame(!IsActive);
+	Actor->SetActorEnableCollision(IsActive);
+	Actor->SetActorTickEnabled(IsActive);
+
+	if (Actor->GetClass()->ImplementsInterface(UPoolable::StaticClass())) {
+		IPoolable::Execute_SetIsActive(Actor, IsActive);
+	}
 }
 
 // Called every frame

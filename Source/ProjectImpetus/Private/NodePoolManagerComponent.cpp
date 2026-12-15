@@ -13,6 +13,12 @@ UNodePoolManagerComponent::UNodePoolManagerComponent()
 	// ...
 }
 
+AActor* UNodePoolManagerComponent::CreateNode(const FVector2D& Location)
+{
+	AGameplayNode* Node = SpawnNode(Location);
+	return Node;
+}
+
 void UNodePoolManagerComponent::CreateNodeLinkCombo()
 {
 	// get node & link from pool
@@ -43,7 +49,16 @@ void UNodePoolManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ...
+	if (UWorld* World = GetWorld())
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Params.Owner = GetOwner();
+
+		if (nodePool) { NodePoolInstance = World->SpawnActor<AAtomicActorPool>(nodePool, FTransform::Identity, Params); }
+		//if (linkPool) { LinkPoolInstance = World->SpawnActor<AAtomicActorPool>(linkPool, FTransform::Identity, Params); }
+	}
+	//ValidatePoolCapacity();
 	
 }
 
@@ -54,5 +69,23 @@ void UNodePoolManagerComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	// ...
+}
+
+AGameplayNode* UNodePoolManagerComponent::SpawnNode(const FVector2D& Location)
+{
+	if (GetAvailableNodeCount() <= 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SpawnNode: Node Count returns 0 or less: %d"), GetAvailableNodeCount());
+		return nullptr;
+	}
+	AGameplayNode* Node = NodePoolInstance ? Cast<AGameplayNode>(NodePoolInstance->AcquireFromPool()) : nullptr;
+	if (!Node)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SpawnNode: Node gen via NodePoolInstance->AcquireFromPool() did not work"));
+		return nullptr;
+	}
+	Node->ActivateNode(Location);
+	ActiveNodes.Add(Node);
+	return Node;
 }
 

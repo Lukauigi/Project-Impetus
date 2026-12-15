@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PooledActor.h"
 #include "PaperCharacter.h"
 #include "BaseActorPool.generated.h"
 
@@ -17,9 +16,13 @@ public:
 	ABaseActorPool();
 
 	UFUNCTION(BlueprintCallable, Category = "Pool")
-	virtual APooledActor* AcquireFromPool();
+	virtual AActor* AcquireFromPool();
 	UFUNCTION(BlueprintCallable, Category = "Pool")
-	virtual bool ReturnToPool();
+	virtual bool ReturnToPool(AActor* Actor);
+	int32 GetMaxPoolSize() const { return maxPoolSize; }
+
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
 		
 protected:
 	// Called when the game starts or when spawned
@@ -27,14 +30,12 @@ protected:
 
 	UFUNCTION(BlueprintCallable, Category = "Pool")
 	virtual void InitPool();
+	/** Hides / disables the actor while pooled, restores it when handed out, and calls IPoolable::SetInUse. */
+	static void ApplyPooledState(AActor* Actor, bool IsActive);
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true"))
-	int initPoolSize;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true"))
-	int maxPoolSize;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "2", ClampMax = "32"))
+	int32 initPoolSize = 8;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pool", meta = (AllowPrivateAccess = "true", ClampMin = "2", ClampMax = "32"))
+	int32 maxPoolSize = 32;
 
 };

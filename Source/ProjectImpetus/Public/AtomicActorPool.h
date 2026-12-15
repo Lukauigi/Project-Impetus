@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "BaseActorPool.h"
-#include "PooledActor.h"
 #include "AtomicActorPool.generated.h"
 
 /**
@@ -15,9 +14,21 @@ class PROJECTIMPETUS_API AAtomicActorPool : public ABaseActorPool
 {
 	GENERATED_BODY()
 	
+public:
+	virtual AActor* AcquireFromPool() override;
+	virtual bool ReturnToPool(AActor* Actor) override;
+
+protected:
+	virtual void InitPool() override;
+
 private:
+	bool GrowByOne();
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	TSubclassOf<APooledActor> pooledActorDef;
+	TSubclassOf<AActor> pooledActorDef;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	TArray<APooledActor*> pooledActors;
+	TArray<AActor*> pooledActors;
+	
+	UPROPERTY() TArray<TObjectPtr<AActor>> freeActors;
+	bool poolInitialized = false;
 };

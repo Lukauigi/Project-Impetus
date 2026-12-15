@@ -3,22 +3,34 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "NodeLink.h"
-#include "PaperPooledActor.h"
+#include "PaperSpriteActor.h"
+#include "Poolable.h"
 #include "GameplayNode.generated.h"
+
+class ANodeLink;
 
 /**
  * 
  */
 UCLASS()
-class PROJECTIMPETUS_API AGameplayNode : public APaperPooledActor
+class PROJECTIMPETUS_API AGameplayNode : public APaperSpriteActor, public IPoolable
 {
 	GENERATED_BODY()
+public:
+	// ---- Pool lifecycle (called by UNodePoolManagerComponent) ----
+	/** Reset + configure after acquiring from the pool. */
+	void ActivateNode(const FVector2D& Location);
+	/** Called right before returning to the pool. All links must already be detached. */
+	void DeactivateNode();
+	virtual void SetIsActive_Implementation(const bool IsActive) override;
+	virtual bool GetIsActive_Implementation() const override;
 
 private:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	ANodeLink* prevLink;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	ANodeLink* nextLink;
-	
+	/** Every link (incoming and outgoing) touching this node. Direction is resolved from the link itself. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node", meta = (AllowPrivateAccess = "true"))
+	TArray<TObjectPtr<ANodeLink>> Links;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node", meta = (AllowPrivateAccess = "true"))
+	int32 MaxLinks = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Node", meta = (AllowPrivateAccess = "true"))
+	bool isActive = false;
 };
