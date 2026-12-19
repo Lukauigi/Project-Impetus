@@ -21,6 +21,7 @@ void UPlayerStateManagerComponent::SetCurrentState(UPlayerBaseState* NewState)
 	if (m_CurrentState != NewState)
 	{
 		m_CurrentState->ExitState();
+		m_PreviousState = m_CurrentState;
 		m_CurrentState = NewState;
 		m_CurrentState->EnterState();
 	}
@@ -55,6 +56,7 @@ void UPlayerStateManagerComponent::InitFSM()
 		this->TetheredState = NewObject<UPlayerTetheredState>(this, TetheredStateClass);
 		this->PendulumState = NewObject<UPlayerPendulumState>(this, PendulumStateClass);
 		this->NodeGenState = NewObject<UPlayerNodeGenState>(this, NodeGenStateClass);
+		this->NodeGenDashState = NewObject<UPlayerNodeGenDashState>(this, NodeGenDashStateClass);
 
 		UEnhancedInputComponent* InputComponent = Cast<UEnhancedInputComponent>(m_Player->InputComponent);
 		if (!InputComponent) {
@@ -67,7 +69,7 @@ void UPlayerStateManagerComponent::InitFSM()
 		this->TetheredState->InitState(m_InputSubSystem, InputComponent, GetOwner());
 		this->PendulumState->InitState(m_InputSubSystem, InputComponent, GetOwner());
 		this->NodeGenState->InitState(m_InputSubSystem, InputComponent, GetOwner());
-
+		this->NodeGenDashState->InitState(m_InputSubSystem, InputComponent, GetOwner());
 		this->m_CurrentState = this->RoamingState;
 		this->m_CurrentState->EnterState();
 	}

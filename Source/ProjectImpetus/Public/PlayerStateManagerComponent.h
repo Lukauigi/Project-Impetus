@@ -10,13 +10,13 @@
 #include "PlayerTetheredState.h"
 #include "PlayerPendulumState.h"
 #include "PlayerNodeGenState.h"
+#include "PlayerNodeGenDashState.h"
 // UE5 Plugins
 //#include "PaperCharacter.h"
 //#include "EnhancedInputComponent.h"
 #include "../../../../../../../../Program Files/Epic Games/UE_5.3/Engine/Plugins/EnhancedInput/Source/EnhancedInput/Public/EnhancedInputComponent.h"
 #include "../../../../../../../../Program Files/Epic Games/UE_5.3/Engine/Plugins/EnhancedInput/Source/EnhancedInput/Public/EnhancedInputSubsystems.h"
 #include "PlayerStateManagerComponent.generated.h"
-
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -34,12 +34,17 @@ public:
 	TSubclassOf<UPlayerPendulumState> PendulumStateClass;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "States")
 	TSubclassOf<UPlayerNodeGenState> NodeGenStateClass;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "States")
+	TSubclassOf<UPlayerNodeGenDashState> NodeGenDashStateClass;
 
 	// Sets default values for this component's properties
 	UPlayerStateManagerComponent();
 
 	UFUNCTION(BlueprintCallable, Category = "State Management")
 	UPlayerBaseState* GetCurrentState() const { return m_CurrentState; }
+
+	UFUNCTION(BlueprintCallable, Category = "State Management")
+	UPlayerBaseState* GetPreviousState() const { return m_PreviousState; }
 
 	UFUNCTION(BlueprintCallable, Category = "State Management")
 	void SetCurrentState(UPlayerBaseState* NewState);
@@ -58,6 +63,7 @@ public:
 
 private:
 	UPlayerBaseState* m_CurrentState;
+	UPlayerBaseState* m_PreviousState;
 	APawn* m_Player;
 	UEnhancedInputLocalPlayerSubsystem* m_InputSubSystem;
 	UInputMappingContext* m_CurrentContext;
@@ -73,5 +79,7 @@ private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "States", meta = (AllowPrivateAccess = "true"))
 	UPlayerNodeGenState* NodeGenState;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "States", meta = (AllowPrivateAccess = "true"))
+	UPlayerNodeGenDashState* NodeGenDashState;
 		
 };
