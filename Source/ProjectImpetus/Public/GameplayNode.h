@@ -3,8 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-//#include "../../../../../../../../Program Files/Epic Games/UE_5.3/Engine/Source/Runtime/GameplayTags/Classes/GameplayTagContainer.h"
-//#include "../../../../../../../../Program Files/Epic Games/UE_5.3/Engine/Source/Runtime/GameplayTags/Classes/GameplayTagAssetInterface.h"
 #include "GameplayTagContainer.h"
 #include "GameplayTagAssetInterface.h"
 #include "PaperSpriteActor.h"
@@ -32,7 +30,7 @@ public:
 	virtual bool GetIsActive_Implementation() const override;
 
 	/** --- GameplayTagAssetInterface---- */
-	virtual void GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) const override { TagContainer = GameplayTags; }
+	virtual void GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) const override { TagContainer.AppendTags(DefaultGameplayTags); }
 
 protected:
 	/** Tags a node of this class starts with. */
